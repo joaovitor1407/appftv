@@ -1,67 +1,70 @@
-import { Agendamento } from "../Entities/Agendamento.js";
-import { getAgendamentosList } from "../Queries/getAgendamentos.js";
-import { saveAgendamentoData } from "../Repositories/agendamentoRepository.js";
-import { findClienteByEmail } from "../Repositories/clienteRepository.js";
-import { findQuadraByNome } from "../Repositories/quadraRepository.js";
+import db from '../DataBase/data-source.js';
+import { Agendamento } from '../Entities/Agendamento.js';
+import { Cliente } from '../Entities/Cliente.js';
+import { Quadra } from '../Entities/Quadra.js';
 
-type createAgendamentoArgs = {
+type CreateAgendamentoArgs = {
   data: {
+    quadraId: string;
     startsAt: string;
     endsAt: string;
-    clienteId: string;
-    quadraId: string;
+    clienteNome: string;
     email: string;
-    nome: string;
   };
 };
 
+/** A transação bloqueia a quadra enquanto verifica conflitos e grava a reserva. */
 export async function createAgendamento(
-  _parent: any,
-  args: createAgendamentoArgs,
+  _parent: unknown,
+  { data }: CreateAgendamentoArgs,
 ): Promise<Agendamento> {
-  const { startsAt, endsAt, email, nome } = args.data;
+  const { quadraId, startsAt, endsAt } = data;
+  const clienteNome = data.clienteNome?.trim();
+  const email = data.email?.trim().toLowerCase();
+  const start = new Date(startsAt);
+  const end = new Date(endsAt);
 
-  const cliente = await findClienteByEmail(email);
-  if (!cliente) throw new Error("E-mail não encontrado");
-
-  const quadra = await findQuadraByNome(nome);
-  if (!quadra) throw new Error("Não existe quadra com este nome");
-
-  const quadraId = quadra.id;
-  const clienteId = cliente.id;
-
-  const novoInicio = new Date(startsAt);
-  const novoFim = new Date(endsAt);
-
-  if (novoFim <= novoInicio) {
-    throw new Error("Horário inválido inserido");
+  if (!quadraId || !clienteNome || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Informe quadra, nome e e-mail válidos.');
   }
-  const listaAgendamento = await getAgendamentosList();
-  const conflito = listaAgendamento.some((agendamento) => {
-    if (agendamento.quadraId !== quadraId) {
-      return false;
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+    throw new Error('Horário inválido.');
+  }
+  if (start.getTime() <= Date.now()) {
+    throw new Error('Não é possível reservar um horário que já passou.');
+  }
+
+  return db.transaction(async manager => {
+    // Linha da quadra = ponto comum de bloqueio para agendamentos simultâneos.
+    const quadra = await manager.getRepository(Quadra).findOne({
+      where: { id: quadraId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!quadra) throw new Error('Quadra não encontrada.');
+
+    const conflicting = await manager.getRepository(Agendamento)
+      .createQueryBuilder('booking')
+      .where('booking.quadraId = :quadraId', { quadraId })
+      .andWhere('booking.startsAt < :end', { end })
+      .andWhere('booking.endsAt > :start', { start })
+      .getOne();
+
+    if (conflicting) throw new Error('Horário já ocupado. Escolha outro horário.');
+
+    const clienteRepo = manager.getRepository(Cliente);
+    let cliente = await clienteRepo.findOneBy({ email });
+    if (!cliente) {
+      cliente = await clienteRepo.save(clienteRepo.create({ nome: clienteNome, email }));
     }
-    const inicioAgendado = new Date(agendamento.startsAt);
-    const fimAgendado = new Date(agendamento.endsAt);
 
-    const sobreposicao = novoInicio < fimAgendado && novoFim > inicioAgendado;
-    return sobreposicao;
+    const repo = manager.getRepository(Agendamento);
+    const booking = repo.create({
+      quadraId: quadra.id,
+      clienteId: cliente.id,
+      startsAt: start,
+      endsAt: end,
+    });
+
+    return repo.save(booking);
   });
-
-  if (conflito) {
-    throw new Error("Horário já selecionado, escolha outro horário");
-  }
-
-  const agendamentoSalvo = await saveAgendamentoData({
-    startsAt: novoInicio,
-    endsAt: novoFim,
-    clienteId,
-    quadraId,
-  });
-
-  return {
-    ...agendamentoSalvo,
-    startsAt: agendamentoSalvo.startsAt.toISOString(),
-    endsAt: agendamentoSalvo.endsAt.toISOString(),
-  } as unknown as Agendamento;
 }

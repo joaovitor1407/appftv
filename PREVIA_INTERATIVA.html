@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena FTV — Prévia interativa offline</title>
+<style>
+
+
+:root {
+  font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #192b27;
+  background: #faf9f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 105px; }
+body { margin: 0; min-width: 320px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { text-decoration: none; color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #e99b4b; outline-offset: 3px; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: 'Outfit', 'DM Sans', sans-serif; }
+.container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+/* Navegação */
+.site-header { background: #fbfaf6; position: relative; z-index: 2; }
+.header-inner { height: 83px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: Outfit, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -1.5px; white-space: nowrap; }
+.brand-icon { display: grid; place-items: center; border-radius: 12px; background: #194c3e; color: #fff6e6; width: 42px; height: 42px; }
+.brand-accent { color: #22614b; }
+.brand-dot { color: #d78f45; }
+.header-links { display: flex; align-items: center; gap: 32px; font-size: 13px; font-weight: 700; color: #697772; }
+.header-links a { padding-block: 16px; }
+.header-links .nav-active { color: #1a493a; }
+.header-links a:hover { color: #0f442f; }
+.header-cta { border: 1px solid #d6ded6; background: #fff; display: inline-flex; gap: 9px; align-items: center; border-radius: 10px; padding: 12px 16px; font-weight: 800; color: #174938; font-size: 13px; }
+.header-cta:hover { background: #edf4eb; }
+.demo-strip { background: #e8ede0; color: #475a46; text-align: center; padding: 6px 16px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+
+/* Abertura */
+.hero { overflow: hidden; background: radial-gradient(ellipse at 82% 16%, #266956 0%, #164b3e 35%, #10392f 77%); color: white; }
+.hero-inner { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; min-height: 372px; gap: 40px; }
+.hero-copy { position: relative; z-index: 1; padding-block: 52px; }
+.eyebrow, .section-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: .19em; }
+.eyebrow { color: #d9e9be; }
+.eyebrow-dot { width: 6px; height: 6px; border-radius: 100%; background: #edd394; }
+.hero h1 { margin: 16px 0 16px; font-size: clamp(43px, 5.1vw, 65px); line-height: 1.07; letter-spacing: -2.4px; font-weight: 800; }
+.hero h1 em, .intro-row h2 em, .how-inner h2 em { font-style: normal; color: #f2c78c; }
+.hero-copy > p { color: #c2d5cc; max-width: 460px; font-size: 15px; line-height: 1.8; margin-bottom: 22px; }
+.hero-link { border-radius: 9px; display: inline-flex; align-items: center; gap: 10px; background: #f4cc91; color: #173b30; padding: 13px 17px; font-weight: 800; font-size: 13px; }
+.hero-link:hover { background: #ffe2b2; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 26px; color: #d5e0d4; margin-top: 28px; font-size: 11px; font-weight: 700; }
+.hero-meta span { display: flex; align-items: center; gap: 8px; }
+.court-illustration { height: 320px; position: relative; display: grid; place-items: center; }
+.illustration-halo { position: absolute; width: 430px; height: 430px; border: 1px solid #ffffff13; border-radius: 50%; box-shadow: 0 0 0 48px #ffffff05, 0 0 0 95px #ffffff06; }
+.court-surface { position: relative; width: 285px; height: 205px; border: 5px solid #f4efcf; background: repeating-linear-gradient(-24deg, #deb986, #deb986 12px, #e1bd88 12px, #e1bd88 24px); transform: rotate(-19deg) skew(6deg, 3deg); border-radius: 3px; box-shadow: 14px 16px 0 #092e26, 25px 38px 35px #002b2485; }
+.court-surface::before, .court-surface::after { content: ''; position: absolute; inset: 11px; border: 3px solid #f9f1d4; }
+.court-surface::after { inset: auto 14px 14px; top: 50%; border: 0; border-top: 3px solid #f9f1d4; }
+.court-net { position: absolute; z-index: 1; height: 100%; left: 50%; top: 0; border-left: 3px solid #fff9d5; box-shadow: 4px 0 0 #ffffff51; }
+.court-ball { position: absolute; z-index: 2; top: 28px; right: 32px; background: radial-gradient(circle at 30% 30%, #fff5cb 0%, #eab866 58%, #ce8d49 100%); border: 2px solid #fff8dc; width: 32px; height: 32px; border-radius: 50%; box-shadow: 8px 14px 0 #86572a3d; }
+.hero-floating-label { position: absolute; bottom: 29px; right: 1px; transform: rotate(5deg); padding: 11px 16px; background: #fcf6e8; color: #204d3f; border-radius: 9px; font-size: 13px; font-weight: 800; box-shadow: 0 10px 24px #08291a4d; }
+.hero-floating-label span { margin-left: 14px; color: #e2a75e; }
+
+/* Área principal de agendamento */
+.reservation-section { padding: 63px 0 95px; background: #faf9f5; }
+.intro-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 34px; }
+.section-eyebrow { color: #4e8563; }
+.intro-row h2 { margin: 9px 0 6px; font-size: clamp(32px, 3.1vw, 43px); font-weight: 800; letter-spacing: -1.6px; }
+.intro-row h2 em { color: #a67c3d; }
+.intro-row p { color: #78817a; font-size: 13px; margin: 0; }
+.quick-badge { display: inline-block; font-size: 12px; font-weight: 800; color: #426446; background: #e8eee3; padding: 12px 17px; border-radius: 30px; white-space: nowrap; }
+.booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) 313px; align-items: start; gap: 24px; }
+.booking-main { background: #fff; border: 1px solid #ecece3; border-radius: 17px; box-shadow: 0 11px 32px #33412c0a; padding: 31px; min-width: 0; }
+.booking-section + .booking-section { padding-top: 32px; margin-top: 32px; border-top: 1px solid #eeefe9; }
+.section-heading { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+.step-number { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #eff3e9; color: #316647; font: 800 13px Outfit, sans-serif; }
+.section-heading h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.45px; margin: 0 0 5px; }
+.section-heading p { color: #8a908a; font-size: 12px; line-height: 1.5; margin: 0; }
+.court-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 11px; }
+.court-card { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 13px; border: 1.5px solid #e6eae4; background: #fff; border-radius: 12px; min-height: 136px; text-align: left; padding: 16px 14px; transition: background .16s, border-color .16s; }
+.court-card:hover { border-color: #8ba997; }
+.court-card.is-selected { border-color: #236a4c; background: #f1f7ed; box-shadow: 0 0 0 1px #236a4c; }
+.court-card-icon { background: #f3f1e9; color: #6b7c60; border-radius: 9px; width: 38px; height: 38px; display: grid; place-items: center; }
+.court-card.is-selected .court-card-icon { color: #1d6749; background: #e0eddb; }
+.court-card-text { display: grid; gap: 5px; min-width: 0; }
+.court-card-text strong { font-weight: 800; font-size: 13px; }
+.court-card-text small { color: #7b867e; font-size: 11px; }
+.court-check { position: absolute; top: 15px; right: 14px; width: 22px; height: 22px; border: 1px solid #d8e0d9; border-radius: 50%; display: grid; place-items: center; background: #fff; color: white; }
+.court-card.is-selected .court-check { background: #236a4c; border-color: #236a4c; }
+.days-layout { display: grid; grid-template-columns: minmax(0,1fr) 105px; gap: 11px; }
+.day-list { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; min-width: 0; }
+.day-card { border-radius: 10px; border: 1px solid #e6eae4; background: #fff; color: #25372f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 93px; padding: 9px 3px; }
+.day-card:hover { border-color: #83a68c; }
+.day-card.is-selected { background: #22583f; border-color: #22583f; color: #fff; }
+.day-weekday, .day-month { font-size: 10px; font-weight: 700; color: #87908a; text-transform: capitalize; }
+.day-card.is-selected .day-weekday, .day-card.is-selected .day-month { color: #cfdfd0; }
+.day-card strong { font-size: 24px; font-family: Outfit,sans-serif; line-height: 1; }
+.calendar-field { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; border: 1px dashed #bdccc0; border-radius: 10px; background: #f7faf4; color: #456c52; font-size: 11px; font-weight: 800; padding: 8px; text-align: center; cursor: pointer; }
+.calendar-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .015; cursor: pointer; }
+.calendar-field:focus-within { outline: 3px solid #e99b4b; outline-offset: 2px; }
+.slot-legend { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: #78837c; margin: -4px 0 20px 51px; }
+.slot-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.legend-dot.available { background: #79af84; }.legend-dot.reserved { background: #d8ddd5; }
+.hour-group + .hour-group { margin-top: 23px; }
+.hour-group-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+.hour-group-heading > div { display: flex; align-items: center; gap: 9px; color: #335e43; font-size: 12px; }
+.hour-group-heading > span { color: #9b9f98; font-size: 11px; }
+.slots-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px; }
+.time-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 63px; border: 1px solid #dfe7de; background: #fbfdfa; border-radius: 9px; color: #244b33; }
+.time-slot:hover:not(:disabled) { background: #ecf5ea; border-color: #78a486; }
+.time-slot span { font: 800 14px Outfit,sans-serif; }
+.time-slot small { color: #7d9783; font-size: 9px; font-weight: 700; }
+.time-slot.is-selected { background: #236445; border-color: #236445; color: #fff; }
+.time-slot.is-selected small { color: #d0e7d0; }
+.time-slot.is-unavailable { background: #f4f4f1; border-color: #ededeb; color: #b8bcb7; text-decoration: none; }
+.time-slot.is-unavailable small { color: #b4b8b3; }
+
+/* Resumo lateral */
+.summary-card { background: #fff; border: 1px solid #e9ebe4; border-radius: 17px; box-shadow: 0 11px 32px #33412c0a; padding: 26px 24px 22px; position: sticky; top: 22px; }
+.summary-kicker { color: #62916c; font-weight: 800; letter-spacing: .16em; font-size: 10px; }
+.summary-top h2 { font-size: 26px; line-height: 1.15; margin: 10px 0 9px; letter-spacing: -.8px; }
+.summary-top > p { color: #89918a; line-height: 1.6; font-size: 12px; margin: 0; }
+.summary-details { margin: 23px 0; padding-block: 23px; border-block: 1px solid #eff0ea; display: grid; gap: 22px; }
+.summary-detail { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.summary-detail-icon { background: #f0f3eb; color: #56795d; border-radius: 10px; width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+.summary-detail > div { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.summary-detail small { font-size: 11px; color: #8d958c; }
+.summary-detail strong { font-size: 12px; font-weight: 800; line-height: 1.5; }
+.primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: none; background: #236044; color: #fff; border-radius: 10px; padding: 16px; font-size: 13px; font-weight: 800; }
+.primary-button:hover:not(:disabled) { background: #174a34; }
+.primary-button:disabled { background: #b5c4b7; color: #eef0ed; }
+.summary-button { width: 100%; }
+.summary-note { display: flex; align-items: flex-start; justify-content: center; gap: 7px; color: #8b948a; font-size: 10px; line-height: 1.6; margin: 14px 0 0; text-align: center; }
+.summary-note svg { color: #68a377; flex: none; }
+.empty-state, .loading-message, .alert-error { background: #fff; border: 1px solid #e4e9e2; padding: 22px; border-radius: 12px; color: #627066; }
+.loading-message { min-height: 210px; display: flex; align-items: center; justify-content: center; }
+.alert-error { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-color: #e5b5a9; margin-bottom: 18px; color: #954331; }
+.alert-error p { margin: 0; }.alert-error button { background: transparent; color: inherit; border: 1px solid currentColor; padding: 10px 13px; border-radius: 7px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.success-notice { background: #eaf5e7; color: #225739; border: 1px solid #b7dac0; border-radius: 12px; padding: 15px 18px; margin-bottom: 23px; display: flex; align-items: flex-start; gap: 12px; }
+.success-notice div { flex: 1; }.success-notice p { margin: 4px 0 0; font-size: 12px; }.success-notice button { border: 0; padding: 0; background: transparent; color: inherit; }
+
+/* Rodapé */
+.how-section { background: #e9eee5; padding: 55px 0; }
+.how-inner { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 45px; }
+.how-inner h2 { font-size: 34px; letter-spacing: -1px; margin: 9px 0 0; line-height: 1.1; }
+.how-inner h2 em { color: #679073; }
+.how-inner p { color: #657469; font-size: 13px; line-height: 1.8; margin: 0; }
+.how-inner a { background: #235b40; color: #fff; border-radius: 10px; padding: 14px 17px; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 12px; font-weight: 800; }
+.site-footer { padding: 30px 0; background: #123a2e; color: #c5d8c9; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 11px; }
+.footer-inner strong { color: white; font: 800 23px Outfit,sans-serif; letter-spacing: -1px; }
+.footer-inner strong span { color: #b7d5ab; }
+
+/* Modal de confirmação */
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; padding: 20px; background: #0b2019b8; display: grid; place-items: center; }
+.modal-panel { background: #fffdfa; width: min(440px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; border-radius: 18px; padding: 31px; position: relative; box-shadow: 0 24px 85px #0a170e75; }
+.modal-close { position: absolute; top: 18px; right: 18px; border: 0; background: #f1f2ed; border-radius: 9px; padding: 7px; display: grid; place-items: center; color: #536459; }
+.modal-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: #528865; }
+.modal-panel h2 { font-size: 28px; margin: 10px 0 8px; letter-spacing: -.9px; }
+.modal-panel > p { color: #7f8a80; font-size: 12px; line-height: 1.7; }
+.modal-booking-label { border: 1px solid #d8e6d6; background: #f1f7ed; border-radius: 11px; padding: 13px 14px; display: grid; gap: 7px; margin: 23px 0; }
+.modal-booking-label strong { color: #254c36; font-size: 14px; }.modal-booking-label span { color: #567260; font-size: 12px; }
+.modal-form { display: grid; }
+.modal-form label { font-size: 12px; color: #324539; font-weight: 800; margin-bottom: 8px; }
+.modal-form input { width: 100%; background: white; padding: 13px 14px; border: 1px solid #d8e0d7; color: #213d2a; border-radius: 9px; outline: none; margin-bottom: 18px; }
+.modal-form input:focus { border-color: #2b7552; box-shadow: 0 0 0 2px #72a77b3a; }
+.modal-form input::placeholder { color: #acb5ad; }
+.modal-submit { margin-top: 3px; }
+.modal-footnote { text-align: center; color: #8e9a8e; font-size: 11px; margin: 15px 0 0; }
+.form-error { background: #fff0ea; border: 1px solid #f2c6b5; padding: 12px; color: #a44734; font-size: 12px; border-radius: 8px; }
+.mobile-cta { display: none; }
+
+@media (max-width: 1060px) {
+  .booking-layout { grid-template-columns: minmax(0,1fr) 280px; gap: 16px; }
+  .booking-main { padding: 24px; }
+  .day-list { gap: 4px; }
+  .days-layout { grid-template-columns: minmax(0,1fr); }
+  .calendar-field { flex-direction: row; min-height: 45px; }
+  .court-card { padding: 12px; }
+  .how-inner { gap: 20px; }
+}
+@media (max-width: 760px) {
+  .container { width: min(100% - 32px, 560px); }
+  .header-inner { height: 67px; }
+  .brand { font-size: 23px; }
+  .brand-icon { width: 36px; height: 36px; }
+  .header-links { display: none; }
+  .header-cta { font-size: 11px; padding: 10px 12px; }
+  .hero-inner { display: block; min-height: 0; }
+  .hero-copy { padding: 56px 0 48px; }
+  .hero h1 { font-size: clamp(40px, 9.8vw, 56px); letter-spacing: -1.6px; }
+  .court-illustration { display: none; }
+  .hero-meta { margin-top: 28px; gap: 12px; }
+  .reservation-section { padding: 43px 0 70px; }
+  .intro-row { align-items: flex-start; margin-bottom: 24px; }
+  .quick-badge { display: none; }
+  .booking-layout { grid-template-columns: 1fr; }
+  .summary-card { position: static; }
+  .summary-details { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+  .summary-detail-icon { width: 36px; height: 36px; }
+  .booking-main { padding: 21px; }
+  .day-list { gap: 5px; }
+  .slots-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .how-inner { grid-template-columns: 1fr; gap: 20px; }
+  .how-inner h2 { font-size: 32px; }
+  .how-inner a { justify-self: start; }
+  .footer-inner { flex-wrap: wrap; }
+  .mobile-cta { display: flex; position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fffdf9; box-shadow: 0 -9px 30px #1c322225; align-items: center; gap: 14px; justify-content: space-between; }
+  .mobile-cta > div { min-width: 0; display: grid; gap: 4px; }.mobile-cta small { color: #637b65; font-size: 10px; }.mobile-cta strong { font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .mobile-cta button { flex: none; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 9px; color: #fff; background: #1e5d40; font-weight: 800; padding: 13px; font-size: 11px; }
+}
+@media (max-width: 420px) {
+  .hero-copy { padding-block: 45px; }
+  .hero-copy > p { font-size: 13px; }
+  .court-grid { gap: 7px; }
+  .court-card { padding: 10px 8px; min-height: 124px; }
+  .court-card-icon { width: 34px; height: 34px; }.court-card-text strong { font-size: 11px; }.court-card-text small { font-size: 10px; }
+  .court-check { top: 10px; right: 8px; width: 18px; height: 18px; }
+  .day-card { min-height: 78px; }.day-card strong { font-size: 20px; }.day-weekday, .day-month { font-size: 9px; }
+  .slots-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .section-heading { gap: 10px; }.section-heading h2 { font-size: 18px; }
+  .booking-main { padding: 16px; }
+  .summary-details { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+</style>
+<style>
+.preview-court-icon {font-size:24px;line-height:1}
+.preview-day-list {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.preview-disclaimer {background:#e9efdf;padding:8px 16px;text-align:center;font-size:11px;color:#446046;font-weight:800}
+@media(max-width:500px){.preview-day-list{gap:3px}.day-card{padding-inline:0}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="#inicio"><span class="brand-icon">〰</span><span>arena<span class="brand-accent">ftv</span><span class="brand-dot">.</span></span></a><nav class="header-links" aria-label="Navegação"><a class="nav-active" href="#agendar">Reservar quadra</a><a href="#como-funciona">Como funciona</a></nav><a class="header-cta" href="#agendar">Agendar agora ↗</a></div><div class="preview-disclaimer">PRÉVIA OFFLINE · SIMULAÇÃO VISUAL (NÃO CONECTADA À API)</div></header>
+<main><section class="hero" id="inicio"><div class="container hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>SUA ARENA, SEU HORÁRIO</div><h1>A areia te espera.<br><em>O resto é fácil.</em></h1><p>Escolha a quadra, encontre um horário livre e confirme sua reserva em poucos passos.</p><a href="#agendar" class="hero-link">Escolher meu horário ↘</a><div class="hero-meta"><span>◷ Escolha rápida</span><span>✓ Disponibilidade visível</span></div></div><div class="court-illustration" aria-hidden="true"><div class="illustration-halo"></div><div class="court-surface"><div class="court-net"></div><div class="court-ball"></div></div><div class="hero-floating-label">É dia de jogo <span>✳</span></div></div></div></section>
+<section class="reservation-section" id="agendar"><div class="container"><div class="intro-row"><div><span class="section-eyebrow">RESERVE SEU ESPAÇO</span><h2>Seu horário. <em>Seu jogo.</em></h2><p>Sem cadastro complicado. Três escolhas e pronto.</p></div><span class="quick-badge">✳ 3 passos simples</span></div><div id="feedback" aria-live="polite"></div><div class="booking-layout"><div class="booking-main">
+<section class="booking-section"><div class="section-heading"><span class="step-number">01</span><div><h2>Qual quadra você quer?</h2><p>Selecione a quadra para visualizar os horários.</p></div></div><div class="court-grid" id="courts"></div></section>
+<section class="booking-section"><div class="section-heading"><span class="step-number">02</span><div><h2>Quando vamos jogar?</h2><p>Escolha uma data ou abra o calendário.</p></div></div><div class="days-layout"><div class="day-list" id="days"></div><label class="calendar-field">▦ <span>Outra data</span><input type="date" id="calendar" aria-label="Escolher outra data"></label></div></section>
+<section class="booking-section"><div class="section-heading"><span class="step-number">03</span><div><h2>Que horas fica melhor?</h2><p>Horários de 1 hora. Os indisponíveis já estão bloqueados.</p></div></div><div class="slot-legend"><span><i class="legend-dot available"></i> Livre</span><span><i class="legend-dot reserved"></i> Ocupado ou encerrado</span></div><div id="slots"></div></section>
+</div><aside class="summary-card"><div class="summary-top"><span class="summary-kicker">QUASE LÁ!</span><h2>Sua reserva</h2><p>Confira os detalhes antes de confirmar.</p></div><div class="summary-details"><div class="summary-detail"><span class="summary-detail-icon">◉</span><div><small>Quadra</small><strong id="summary-court"></strong></div></div><div class="summary-detail"><span class="summary-detail-icon">▦</span><div><small>Data</small><strong id="summary-date"></strong></div></div><div class="summary-detail"><span class="summary-detail-icon">◷</span><div><small>Horário</small><strong id="summary-hour"></strong></div></div><div class="summary-detail"><span class="summary-detail-icon">⏱</span><div><small>Duração</small><strong>60 minutos</strong></div></div></div><button id="continue" type="button" class="primary-button summary-button" disabled>Continuar reserva →</button><p class="summary-note">✓ Você só confirma após informar seus dados.</p></aside></div></div></section>
+<section class="how-section" id="como-funciona"><div class="container how-inner"><div><span class="section-eyebrow">SEM COMPLICAÇÃO</span><h2>Mais jogo.<br><em>Menos burocracia.</em></h2></div><p>Selecione sua quadra, encontre um horário disponível e confirme com nome e e-mail. É só isso.</p><a href="#agendar">Ver horários →</a></div></section></main>
+<footer class="site-footer"><div class="container footer-inner"><strong>arena<span>ftv</span>.</strong><span>Simulação visual offline. Dados apenas neste dispositivo.</span><span>Feito para facilitar o próximo jogo.</span></div></footer>
+<div id="modal-host"></div>
+<script>
+(() => {
+  'use strict';
+  const courts=[{id:'01',name:'Quadra 01',sport:'Futevôlei'},{id:'02',name:'Quadra 02',sport:'Futevôlei'},{id:'03',name:'Quadra 03',sport:'Futevôlei'}];
+  const key='arena-ftv-previa-v1',hourString=h=>String(h).padStart(2,'0')+':00';
+  const today=()=>dateKey(new Date());
+  function dateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+  function dayDate(dayKey){const [y,m,d]=dayKey.split('-').map(Number);return new Date(y,m-1,d,12)}
+  function getDate(i){const d=dayDate(today());d.setDate(d.getDate()+i);return d}
+  function slotStart(day,h){const [y,m,d]=day.split('-').map(Number);return new Date(y,m-1,d,h).getTime()}
+  function stored(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
+  function save(x){try{localStorage.setItem(key,JSON.stringify(x))}catch{}}
+  const state={court:'01',day:today(),hour:null};
+  const $=s=>document.querySelector(s);
+  function unavailable(court,day,h){const start=slotStart(day,h);return start<=Date.now()||stored().some(b=>b.court===court&&b.start===start)||((court==='01'&&day===today()&&h===18)||(court==='02'&&day===today()&&h===17)||(court==='01'&&day===dateKey(getDate(1))&&h===19));}
+  function render(){
+    $('#courts').innerHTML=courts.map(c=>`<button type="button" class="court-card ${state.court===c.id?'is-selected':''}" data-court="${c.id}" aria-pressed="${state.court===c.id}"><span class="court-card-icon preview-court-icon">◎</span><span class="court-card-text"><strong>${c.name}</strong><small>${c.sport}</small></span><span class="court-check">${state.court===c.id?'✓':''}</span></button>`).join('');
+    $('#days').innerHTML=Array.from({length:7},(_,i)=>{const date=getDate(i),d=dateKey(date),weekday=i===0?'Hoje':new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(date).replace('.',''),month=new Intl.DateTimeFormat('pt-BR',{month:'short'}).format(date).replace('.','');return `<button type="button" class="day-card ${state.day===d?'is-selected':''}" data-day="${d}" aria-pressed="${state.day===d}"><span class="day-weekday">${weekday}</span><strong>${date.getDate()}</strong><span class="day-month">${month}</span></button>`}).join('');
+    const groups=[{title:'Manhã',hint:'07h — 11h',h:[7,8,9,10,11]},{title:'Tarde',hint:'12h — 17h',h:[12,13,14,15,16,17]},{title:'Noite',hint:'18h — 21h',h:[18,19,20,21]}];
+    $('#slots').innerHTML=groups.map(g=>`<div class="hour-group"><div class="hour-group-heading"><div>◷ <strong>${g.title}</strong></div><span>${g.hint}</span></div><div class="slots-grid">${g.h.map(h=>{const blocked=unavailable(state.court,state.day,h);return `<button type="button" class="time-slot ${blocked?'is-unavailable':''} ${state.hour===h&&!blocked?'is-selected':''}" ${blocked?'disabled':''} data-hour="${h}" aria-pressed="${state.hour===h&&!blocked}"><span>${hourString(h)}</span><small>${blocked?'Indisponível':state.hour===h?'Selecionado':'Livre'}</small></button>`}).join('')}</div></div>`).join('');
+    $('#calendar').value=state.day;$('#calendar').min=today();
+    $('#summary-court').textContent=courts.find(c=>c.id===state.court).name;
+    $('#summary-date').textContent=new Intl.DateTimeFormat('pt-BR',{dateStyle:'long'}).format(dayDate(state.day));
+    if(state.hour!==null&&unavailable(state.court,state.day,state.hour))state.hour=null;
+    $('#summary-hour').textContent=state.hour===null?'Escolha um horário':`${hourString(state.hour)} – ${hourString(state.hour+1)}`;
+    $('#continue').disabled=state.hour===null;
+  }
+  document.addEventListener('click',event=>{const court=event.target.closest('[data-court]'),day=event.target.closest('[data-day]'),hour=event.target.closest('[data-hour]');if(court){state.court=court.dataset.court;state.hour=null;render()}if(day){state.day=day.dataset.day;state.hour=null;render()}if(hour){state.hour=Number(hour.dataset.hour);render()}});
+  $('#calendar').addEventListener('change',event=>{if(event.target.value>=today()){state.day=event.target.value;state.hour=null;render()}});
+  $('#continue').addEventListener('click',()=>{
+    if(state.hour===null)return;
+    const court=courts.find(c=>c.id===state.court),hour=state.hour;
+    $('#modal-host').innerHTML=`<div class="modal-backdrop" id="modal-backdrop"><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" type="button" id="close-modal" aria-label="Fechar">×</button><span class="modal-eyebrow">ÚLTIMO PASSO</span><h2 id="modal-title">Confirme sua reserva.</h2><p>Só precisamos de dois dados para identificar sua reserva.</p><div class="modal-booking-label"><strong>${court.name}</strong><span>${$('#summary-date').textContent} · ${hourString(hour)} às ${hourString(hour+1)}</span></div><form class="modal-form" id="preview-form"><label for="preview-name">Seu nome</label><input id="preview-name" required maxlength="100" placeholder="Como podemos te chamar?" autocomplete="name"><label for="preview-email">Seu e-mail</label><input type="email" required id="preview-email" placeholder="voce@exemplo.com" autocomplete="email"><button type="submit" class="primary-button modal-submit">Confirmar reserva →</button><p class="modal-footnote">Prévia offline: nenhum dado é enviado a um servidor.</p></form></div></div>`;
+    $('#preview-name').focus();
+    const close=()=>$('#modal-host').replaceChildren();
+    $('#close-modal').onclick=close;
+    $('#modal-backdrop').addEventListener('click',e=>{if(e.target.id==='modal-backdrop')close()});
+    $('#preview-form').addEventListener('submit',e=>{e.preventDefault();if(unavailable(state.court,state.day,hour)){close();render();$('#feedback').textContent='Esse horário não está mais disponível.';return;}const existing=stored();existing.push({court:state.court,start:slotStart(state.day,hour)});save(existing);close();$('#feedback').innerHTML=`<div class="success-notice" role="status"><span style="font-size:24px">✓</span><div><strong>Horário reservado na prévia!</strong><p>${court.name} · ${$('#summary-date').textContent} · ${hourString(hour)} — ${hourString(hour+1)}. Dados apenas neste navegador.</p></div></div>`;state.hour=null;render();document.getElementById('agendar').scrollIntoView({behavior:'smooth'});});
+  });
+  render();
+})();
+</script>
+</body></html>

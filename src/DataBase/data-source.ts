@@ -4,7 +4,7 @@ import { DataSource } from "typeorm";
 import { Cliente } from "../Entities/Cliente.js";
 import { Quadra } from "../Entities/Quadra.js";
 import { Agendamento } from "../Entities/Agendamento.js";
-console.log(process.env.DATABASE_URL);
+// Nunca registre DATABASE_URL: pode conter usuário e senha do banco.
 
 export const db = new DataSource({
   type: "postgres",

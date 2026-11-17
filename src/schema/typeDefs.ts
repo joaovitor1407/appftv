@@ -39,11 +39,11 @@ input createQuadraInput {
 }
 
 input createAgendamentoInput {
+  quadraId: ID!
   startsAt: String!
   endsAt: String!
+  clienteNome: String!
   email: String!
-  nome: String!
-
 }
   type Mutation {
     createAgendamento(data:createAgendamentoInput!): Agendamento!
