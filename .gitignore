@@ -20,3 +20,4 @@ Thumbs.db
 # Arquivos locais do editor
 .vscode/
 .idea/
+.env.local
